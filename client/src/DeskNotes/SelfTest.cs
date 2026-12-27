@@ -1,0 +1,226 @@
+using System;
+using System.Drawing;
+using System.IO;
+using System.Threading;
+using System.Windows.Forms;
+
+namespace DeskNotes
+{
+    internal static class SelfTest
+    {
+        [STAThread]
+        private static int Main(string[] args)
+        {
+            if (args.Length==2 && args[0]=="--classify") { var store=new StorageService(args[1]); var data=store.LoadData(); foreach(var note in data.Notes) NoteClassifier.Apply(note); store.SaveData(data); Console.WriteLine("CLASSIFY OK " + data.Notes.Count); foreach(var group in System.Linq.Enumerable.GroupBy(System.Linq.Enumerable.Where(data.Notes,n=>!n.Deleted),n=>n.Category)) Console.WriteLine(group.Key+" "+System.Linq.Enumerable.Count(group)); return 0; }
+            string root = Path.Combine(Path.GetTempPath(), "DeskNotes-SelfTest-" + Guid.NewGuid().ToString("N"));
+            try
+            {
+                Run(root);
+                Console.WriteLine("SELF-TEST PASS");
+                return 0;
+            }
+            catch (Exception ex)
+            {
+                Console.Error.WriteLine("SELF-TEST FAIL: " + ex);
+                return 1;
+            }
+            finally
+            {
+                try
+                {
+                    if (Directory.Exists(root)) Directory.Delete(root, true);
+                }
+                catch
+                {
+                }
+            }
+        }
+
+        private static void Run(string root)
+        {
+            Directory.CreateDirectory(root);
+            var privateNote=new NoteData{Text="example password",Title="Test",Source="Obsidian"};
+            NoteClassifier.Apply(privateNote);
+            Assert(privateNote.Category=="账户与安全","Private category not assigned");
+            var solar=new NoteData{Text="OPV 光伏 薄膜",Title="新能源"};
+            NoteClassifier.Apply(solar); Assert(solar.Category=="OPV光伏与新能源","Topic classification failed");
+            solar.Category="项目与待办";solar.CategoryLocked=true;NoteClassifier.Apply(solar);Assert(solar.Category=="项目与待办","Manual category overwritten");
+            StorageService storage = new StorageService(root);
+            storage.EnsureDirectories();
+
+            StoredData data = new StoredData();
+            data.Notes.Add(new NoteData
+            {
+                Id = Guid.NewGuid().ToString("N"),
+                Text = "first note",
+                X = 10,
+                Y = 20,
+                Width = 340,
+                Height = 280,
+                Color = "Sky",
+                FontSize = 12f,
+                CreatedUtc = DateTime.UtcNow,
+                ModifiedUtc = DateTime.UtcNow
+            });
+
+            storage.SaveData(data);
+            StoredData loaded = storage.LoadData();
+            Assert(loaded.Notes.Count == 1, "Saved note count was not preserved.");
+            Assert(loaded.Notes[0].Text == "first note", "Saved note text was not preserved.");
+            Assert(loaded.Notes[0].Color == "Sky", "Saved note color was not preserved.");
+
+            string firstBackup = storage.CreateBackup(data, 2);
+            Thread.Sleep(30);
+            data.Notes[0].Text = "second note";
+            storage.SaveData(data);
+            string secondBackup = storage.CreateBackup(data, 2);
+            Thread.Sleep(30);
+            data.Notes[0].Text = "third note";
+            storage.SaveData(data);
+            string thirdBackup = storage.CreateBackup(data, 2);
+
+            Assert(File.Exists(secondBackup) && File.Exists(thirdBackup), "Expected recent backups were not created.");
+            Assert(!File.Exists(firstBackup), "Oldest backup was not removed by retention.");
+            Assert(storage.GetBackups().Count == 2, "Backup retention count is incorrect.");
+
+            AppSettings settings = new AppSettings
+            {
+                BackupIntervalMinutes = 5,
+                BackupRetentionCount = 7,
+                AlwaysOnTop = false,
+                RunAtStartup = true,
+                ConfirmBeforeDelete = false
+            };
+            storage.SaveSettings(settings);
+            AppSettings loadedSettings = storage.LoadSettings();
+            Assert(loadedSettings.BackupIntervalMinutes == 5, "Backup interval setting was not preserved.");
+            Assert(loadedSettings.BackupRetentionCount == 7, "Backup retention setting was not preserved.");
+            Assert(!loadedSettings.AlwaysOnTop, "Top-most setting was not preserved.");
+            Assert(loadedSettings.RunAtStartup, "Startup setting was not preserved.");
+            Assert(!loadedSettings.ConfirmBeforeDelete, "Delete confirmation setting was not preserved.");
+
+            File.WriteAllText(storage.NotesFile, "this is not valid json");
+            StoredData recovered = storage.LoadData();
+            Assert(recovered.Notes[0].Text == "third note", "Corrupt data was not recovered from the latest backup.");
+            Assert(!string.IsNullOrEmpty(StorageService.LastRecoveryMessage), "Recovery message was not recorded.");
+
+            string imageRtf = CreateImageRtf();
+            Assert(imageRtf.Contains("pict"), "Clipboard image paste did not produce an RTF picture.");
+            recovered.Notes.Add(new NoteData
+            {
+                Id = Guid.NewGuid().ToString("N"),
+                Text = "image note",
+                Rtf = imageRtf,
+                X = 40,
+                Y = 50,
+                Width = 340,
+                Height = 280,
+                Color = "Mint",
+                FontSize = 11f,
+                CreatedUtc = DateTime.UtcNow,
+                ModifiedUtc = DateTime.UtcNow
+            });
+            storage.SaveData(recovered);
+            StoredData imageData = storage.LoadData();
+            Assert(imageData.Notes.Count == 2, "Image note was not saved.");
+            Assert(imageData.Notes[1].Rtf.Contains("pict"), "Image RTF was not preserved in notes.json.");
+
+            string imageBackup = storage.CreateBackup(imageData, 5);
+            string backupError;
+            StoredData restoredImageData = storage.TryLoadBackup(imageBackup, out backupError);
+            Assert(restoredImageData != null, "Image backup could not be loaded: " + backupError);
+            Assert(restoredImageData.Notes[1].Rtf.Contains("pict"), "Image RTF was not preserved in backup.");
+
+            using (RichTextBox restoredEditor = new RichTextBox())
+            {
+                restoredEditor.Rtf = restoredImageData.Notes[1].Rtf;
+                Assert(restoredEditor.Rtf.Contains("pict"), "Image RTF could not be rendered after restore.");
+            }
+
+            string error;
+            StoredData invalid = storage.TryLoadBackup(Path.Combine(root, "missing.json"), out error);
+            Assert(invalid == null && !string.IsNullOrEmpty(error), "Invalid backup handling failed.");
+
+            string[] tempFiles = Directory.GetFiles(root, "*.tmp", SearchOption.AllDirectories);
+            Assert(tempFiles.Length == 0, "Atomic-write temporary files were left behind.");
+
+            using (SettingsDialog dialog = new SettingsDialog(new AppSettings()))
+            {
+                AppSettings dialogSettings = dialog.ResultSettings;
+                Assert(dialogSettings.BackupIntervalMinutes == 15, "Settings dialog default interval is incorrect.");
+                Assert(dialogSettings.BackupRetentionCount == 30, "Settings dialog default retention is incorrect.");
+                Assert(dialogSettings.AlwaysOnTop, "Settings dialog default top-most value is incorrect.");
+            }
+
+            AppSettings custom = new AppSettings
+            {
+                BackupIntervalMinutes = 3,
+                BackupRetentionCount = 9,
+                AlwaysOnTop = false,
+                RunAtStartup = true,
+                ConfirmBeforeDelete = false
+            };
+            using (SettingsDialog dialog = new SettingsDialog(custom))
+            {
+                AppSettings dialogSettings = dialog.ResultSettings;
+                Assert(dialogSettings.BackupIntervalMinutes == 3, "Settings dialog did not preserve interval.");
+                Assert(dialogSettings.BackupRetentionCount == 9, "Settings dialog did not preserve retention.");
+                Assert(!dialogSettings.AlwaysOnTop, "Settings dialog did not preserve top-most value.");
+                Assert(dialogSettings.RunAtStartup, "Settings dialog did not preserve startup value.");
+                Assert(!dialogSettings.ConfirmBeforeDelete, "Settings dialog did not preserve delete confirmation.");
+            }
+
+            CloudSessionStore sessionStore = new CloudSessionStore(root);
+            sessionStore.Save(new CloudSession { Token = "test-token", Username = "alice" });
+            CloudSession loadedSession = sessionStore.Load();
+            Assert(loadedSession != null && loadedSession.Token == "test-token", "Cloud session was not preserved.");
+            Assert(loadedSession.Username == "alice", "Cloud session username was not preserved.");
+            sessionStore.Clear();
+            Assert(sessionStore.Load() == null, "Cloud session was not cleared.");
+        }
+
+        private static string CreateImageRtf()
+        {
+            IDataObject original = null;
+            try
+            {
+                original = Clipboard.GetDataObject();
+                using (Bitmap bitmap = new Bitmap(32, 24))
+                {
+                    using (Graphics graphics = Graphics.FromImage(bitmap))
+                    {
+                        graphics.Clear(Color.FromArgb(70, 160, 220));
+                        using (Pen pen = new Pen(Color.White, 2))
+                        {
+                            graphics.DrawRectangle(pen, 3, 3, 26, 18);
+                        }
+                    }
+                    Clipboard.SetImage(bitmap);
+                    using (RichTextBox editor = new RichTextBox())
+                    {
+                        editor.Paste();
+                        return editor.Rtf;
+                    }
+                }
+            }
+            finally
+            {
+                try
+                {
+                    if (original != null)
+                        Clipboard.SetDataObject(original, true, 10, 100);
+                    else
+                        Clipboard.Clear();
+                }
+                catch
+                {
+                }
+            }
+        }
+
+        private static void Assert(bool condition, string message)
+        {
+            if (!condition) throw new InvalidOperationException(message);
+        }
+    }
+}
