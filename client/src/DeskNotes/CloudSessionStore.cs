@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Runtime.Serialization;
 using System.Runtime.Serialization.Json;
@@ -10,6 +10,8 @@ namespace DeskNotes
     [DataContract]
     public sealed class CloudSession
     {
+        [DataMember(Name = "serverUrl", EmitDefaultValue=false)] public string ServerUrl { get; set; }
+
         [DataMember(Name = "token")]
         public string Token { get; set; }
 

@@ -3,7 +3,7 @@ import argparse, hashlib, json, os, pathlib, re, sqlite3, time, uuid, zipfile
 from collections import Counter
 from datetime import datetime, timezone
 U=pathlib.Path.home()
-DATA=pathlib.Path(os.environ.get('DESKNOTES_DATA_DIR') or str(pathlib.Path(os.environ.get('LOCALAPPDATA', str(U/'AppData/Local')))/'DeskNotes'))
+DATA=pathlib.Path(os.environ.get('DESKNOTES_DATA_DIR') or str(pathlib.Path(os.environ.get('LOCALAPPDATA',str(U/'AppData/Local')))/'DeskNotes'))
 STICKY=pathlib.Path(os.environ.get('LOCALAPPDATA',str(U/'AppData/Local')))/'Packages/Microsoft.MicrosoftStickyNotes_8wekyb3d8bbwe/LocalState/plum.sqlite'
 OBS=pathlib.Path(os.environ.get('APPDATA',str(U/'AppData/Roaming')))/'obsidian/obsidian.json'
 def digest(s): return hashlib.sha256(s.encode('utf-8')).hexdigest()
@@ -59,7 +59,6 @@ def main():
         # migration inserts all notes once. Subsequent scans only update the inbox.
         for n in notes:n['modifiedUtc']=ms(time.time())
         write_json_atomic(DATA/'notes.json',batch)
-
         print('Backup:',backup)
     # compare by parsing hash data so repeated unchanged polls do not touch the inbox.
     inbox=DATA/'import-inbox.json'
@@ -67,4 +66,4 @@ def main():
     if not inbox.exists() or inbox.read_text(encoding='utf-8')!=json.dumps(stable,ensure_ascii=False,separators=(',',':')):
         write_json_atomic(inbox,stable)
     print('Count:',dict(Counter(n['source'] for n in notes)), 'total',len(notes),'unique_ids',len({n['id'] for n in notes}))
-if __name__=='__main__':main()
+if __name__=='__main__':main()

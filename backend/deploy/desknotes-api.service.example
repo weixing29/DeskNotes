@@ -1,0 +1,18 @@
+[Unit]
+Description=DeskNotes self-hosted API
+After=network.target
+[Service]
+Type=simple
+User=desknotes
+Group=desknotes
+WorkingDirectory=/opt/desknotes
+EnvironmentFile=/etc/desknotes.env
+ExecStart=/opt/desknotes/.venv/bin/gunicorn -c server/gunicorn.conf.py server.wsgi:app
+ExecReload=/bin/kill -HUP $MAINPID
+Restart=on-failure
+RestartSec=3
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+[Install]
+WantedBy=multi-user.target

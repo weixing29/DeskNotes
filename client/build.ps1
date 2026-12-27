@@ -1,5 +1,5 @@
-param(
-    [string]$OutputName = "DeskNotes.exe"
+﻿param(
+    [string]$OutputName = "DeskNotes.exe", [switch]$Headless
 )
 
 $ErrorActionPreference = "Stop"
@@ -102,6 +102,8 @@ $references = @(
     "System.IO.Compression.FileSystem.dll"
 )
 $referenceArgs = $references | ForEach-Object { "/r:" + $_ }
+$licensePath = Join-Path (Split-Path -Parent $root) "LICENSE"
+if (Test-Path -LiteralPath $licensePath) { $referenceArgs += ("/resource:" + $licensePath + ",DeskNotes.MIT.txt") }
 $manifest = Join-Path $sourceDir "app.manifest"
 $exePath = Join-Path $distDir $OutputName
 $testPath = Join-Path $distDir "DeskNotes.SelfTest.exe"
@@ -116,7 +118,7 @@ if ($LASTEXITCODE -ne 0) { throw "Application build failed." }
 if ($LASTEXITCODE -ne 0) { throw "Self-test build failed." }
 
 Write-Output "Running storage and backup self-test..."
-& $testPath
+if ($Headless) { & $testPath --headless } else { & $testPath }
 if ($LASTEXITCODE -ne 0) { throw "Self-test failed." }
 
 Write-Output "Build complete:"

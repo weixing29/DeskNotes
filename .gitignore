@@ -46,3 +46,18 @@ obj/
 *.suo
 .DS_Store
 Thumbs.db
+# Local or deployment-only data
+server/data/
+server/releases/
+*.env
+!deploy/desknotes.env.example
+release-out/
+# Per-profile private data and optional import state
+active-profile.txt
+profile-name.txt
+profile-locked.txt
+bound-server.txt
+device-name.txt
+device-owner.txt
+source-bridge-enabled.txt
+Profiles/

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Drawing;
 using System.Windows.Forms;
 
@@ -24,7 +24,7 @@ namespace DeskNotes
 
             Label title = new Label
             {
-                Text = "登录后即可跨设备同步便笺",
+                Text = CloudApi.IsOfficialServer?"登录或注册官方云账户":"登录或注册自建云账户",
                 Font = new Font("Segoe UI Semibold", 15f, FontStyle.Regular, GraphicsUnit.Point),
                 AutoSize = true,
                 Location = new Point(24, 20)
