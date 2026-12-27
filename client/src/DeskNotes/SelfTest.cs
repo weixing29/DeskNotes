@@ -39,6 +39,11 @@ namespace DeskNotes
         private static void Run(string root)
         {
             Directory.CreateDirectory(root);
+            var next=new UpdateInfo{Version="99.1.0",PushId="test-push-a",PushedVersion="99.1.0"};
+            Assert(UpdateService.HasUnseenPush(next,""),"New admin push was not recognized");
+            Assert(!UpdateService.HasUnseenPush(next,"test-push-a"),"Duplicate admin push would notify twice");
+            next.PushedVersion="99.0.0"; Assert(!UpdateService.HasUnseenPush(next,""),"Old push triggered for newer unpushed version");
+            next.PushedVersion=next.Version;next.PushId=null; Assert(!UpdateService.HasUnseenPush(next,""),"Unpushed release should not notify");
             var privateNote=new NoteData{Text="example password",Title="Test",Source="Obsidian"};
             NoteClassifier.Apply(privateNote);
             Assert(privateNote.Category=="账户与安全","Private category not assigned");

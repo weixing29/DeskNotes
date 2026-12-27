@@ -96,6 +96,11 @@ namespace DeskNotes
             return Send<UpdateInfo>("GET", "api/version/latest", null, null);
         }
 
+        public UpdateInfo CheckDeviceUpdate(string token, DeviceUpdateRequest device)
+        {
+            return Send<UpdateInfo>("POST","api/update/check",device,token);
+        }
+
         private static T Send<T>(string method, string path, object body, string token)
         {
             ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
@@ -103,7 +108,7 @@ namespace DeskNotes
             request.Method = method;
             request.Timeout = 20000;
             request.ReadWriteTimeout = 20000;
-            request.UserAgent = "DeskNotes/1.3";
+            request.UserAgent = "DeskNotes/1.4";
             request.Accept = "application/json";
             if (!string.IsNullOrWhiteSpace(token))
                 request.Headers[HttpRequestHeader.Authorization] = "Bearer " + token;

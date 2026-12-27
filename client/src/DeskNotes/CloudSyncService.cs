@@ -32,6 +32,13 @@ namespace DeskNotes
         internal event Action<string> StatusChanged;
         internal event Action<List<NoteData>> NotesPulled;
 
+        internal UpdateInfo CheckDeviceUpdate(DeviceUpdateRequest device) {
+            CloudSession current=session;
+            if(current==null)return api.GetLatestVersion();
+            try{return api.CheckDeviceUpdate(current.Token,device);}
+            catch(CloudApiException ex){if(ex.StatusCode==401 || ex.StatusCode==404)return api.GetLatestVersion();throw;}
+        }
+
         internal bool IsLoggedIn { get { return session != null; } }
         internal string Username { get { return session == null ? string.Empty : session.Username; } }
         internal string Status { get { return status; } }

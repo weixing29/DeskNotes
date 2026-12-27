@@ -135,10 +135,21 @@ namespace DeskNotes
     }
 
     [DataContract]
+    public sealed class DeviceUpdateRequest {
+        [DataMember(Name = "deviceId")] public string DeviceId { get; set; }
+        [DataMember(Name = "deviceName")] public string DeviceName { get; set; }
+        [DataMember(Name = "installedVersion")] public string InstalledVersion { get; set; }
+        [DataMember(Name = "seenPushId")] public string SeenPushId { get; set; }
+    }
+
+    [DataContract]
     public sealed class UpdateInfo
     {
         [DataMember(Name = "version")]
         public string Version { get; set; }
+        [DataMember(Name = "pushId")] public string PushId { get; set; }
+        [DataMember(Name = "pushedAt")] public string PushedAt { get; set; }
+        [DataMember(Name = "pushedVersion")] public string PushedVersion { get; set; }
 
         [DataMember(Name = "url")]
         public string Url { get; set; }

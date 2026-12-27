@@ -217,6 +217,7 @@ namespace DeskNotes
         {
             try
             {
+                updateBalloonActive=false;
                 notifyIcon.ShowBalloonTip(3000, title, text, icon);
             }
             catch

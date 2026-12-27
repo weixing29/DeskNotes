@@ -32,6 +32,13 @@ namespace DeskNotes
             return latest > CurrentVersion;
         }
 
+        internal static bool HasUnseenPush(UpdateInfo info,string seenPushId)
+        {
+            return info!=null && IsNewer(info) && !string.IsNullOrWhiteSpace(info.PushId)
+                && string.Equals(info.PushedVersion,info.Version,StringComparison.OrdinalIgnoreCase)
+                && !string.Equals(info.PushId,seenPushId,StringComparison.OrdinalIgnoreCase);
+        }
+
         internal static string DownloadAndPrepare(UpdateInfo info)
         {
             if (info == null) throw new ArgumentNullException("info");
