@@ -169,7 +169,7 @@ namespace DeskNotes
                 MessageBoxDefaultButton.Button2);
             if (result != DialogResult.Yes) return;
             cloudSync.Logout();
-            LockProfile();HideAllNotes();
+            LockProfile();if(activeLibraryForm!=null && !activeLibraryForm.IsDisposed)activeLibraryForm.Close();HideAllNotes();
             UpdateMenuState();
             ShowBalloon("DeskNotes", "已退出云账户。", ToolTipIcon.Info);
         }

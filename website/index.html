@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DeskNotes · 免费开源的 Windows 桌面便笺</title>
+<meta name="description" content="DeskNotes 是 Ffreeword 开发的免费开源 Windows 桌面便笺。随手记录、分类搜索、自动备份，支持免费官方云同步或自建服务。MIT 开源，本地使用无需注册。">
+<meta name="theme-color" content="#faf8f1">
+<meta property="og:title" content="DeskNotes · 随手记录，自由整理">
+<meta property="og:description" content="免费开源的 Windows 桌面便笺。轻量记录、分类搜索、本地优先、免费云同步和自建服务。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.roxilingt.com/desknotes/">
+<link rel="canonical" href="https://www.roxilingt.com/desknotes/">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script defer src="app.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">跳转到正文</a>
+<header class="header">
+  <div class="nav container">
+    <a class="brand" href="./" aria-label="DeskNotes 官网首页"><span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i></span><span>DeskNotes<span class="brand-dot">.</span></span></a>
+    <nav aria-label="主导航"><a href="#features">功能亮点</a><a href="#appearance">桌面主题</a><a href="#workflow">使用方式</a><a href="#support">关于作者</a></nav>
+    <a class="nav-download" href="#download">免费下载 <span aria-hidden="true">↓</span></a>
+  </div>
+</header>
+<main id="main">
+<section class="hero container" aria-labelledby="hero-title">
+  <div class="hero-copy">
+    <div class="eyebrow"><span class="dot"></span> WINDOWS DESKTOP NOTES <span class="eyebrow-mark">/ 01</span></div>
+    <div class="release-pill"><span class="live-dot"></span><span data-version>开源版</span><span class="sep"></span><span>Freeware / MIT</span></div>
+    <h1 id="hero-title">随手记录。<br><span class="marker">自由整理。</span></h1>
+    <p class="hero-desc">把待办、灵感与日常碎片留在桌面。DeskNotes 让每一条笔记都轻松找到，不必在复杂的系统里寻找简单的答案。</p>
+    <div class="hero-actions">
+      <a class="button primary" href="#download">获取 Windows 版本 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M5 17v4h14v-4"/></svg></a>
+      <a class="button outline" href="https://github.com/weixing29/DeskNotes" target="_blank" rel="noopener noreferrer">查看开源项目 <span aria-hidden="true">↗</span></a>
+    </div>
+    <p class="meta-line"><span>✓ 免费使用</span><span>✓ 本地免注册</span><span>✓ 可选云同步</span></p>
+  </div>
+  <div class="hero-art" role="img" aria-label="DeskNotes 便笺和笔记库示意界面，所有文字均为演示示例">
+    <div class="art-grid"></div><span class="art-orbit"></span><span class="art-spark">✳</span>
+    <div class="sample-label">DESKTOP WORKSPACE <span>界面示意</span></div>
+    <div class="app-window">
+      <div class="window-bar"><span class="window-logo">D</span><b>DeskNotes</b><span class="window-title">分类笔记库</span><div class="window-buttons"><span>−</span><span>□</span><span>×</span></div></div>
+      <div class="app-body">
+        <aside class="app-sidebar"><span class="mini-heading">我的笔记</span><div class="nav-mini selected">▤ &nbsp; 所有笔记</div><div class="nav-mini">○ &nbsp; 工作</div><div class="nav-mini">○ &nbsp; 学习</div><div class="nav-mini">○ &nbsp; 生活</div><span class="mini-divider"></span><div class="nav-mini">⌕ &nbsp; 搜索</div><div class="nav-mini sync-mini"><i></i> 本地记录</div></aside>
+        <div class="app-content"><div class="app-search">⌕ &nbsp; 搜索笔记、关键词… <span>+</span></div>
+          <div class="mini-row"><i class="mini-note yellow"></i><div><b>本周计划</b><small>整理待办，按优先级完成</small></div><em>工作</em></div>
+          <div class="mini-row"><i class="mini-note sage"></i><div><b>阅读灵感</b><small>把有趣的想法写下来</small></div><em>学习</em></div>
+          <div class="mini-row"><i class="mini-note lilac"></i><div><b>周末清单</b><small>散步、咖啡、整理相册</small></div><em>生活</em></div>
+          <div class="mini-row faded"><i class="mini-note yellow"></i><div><b>随手记录</b><small>今天的一点小发现</small></div></div>
+        </div>
+      </div>
+      <div class="window-status"><i></i> 本地保存完成<span>DeskNotes · 界面示意</span></div>
+    </div>
+    <div class="sticky sticky-main"><div class="sticky-top"><span>便笺</span><span>− &nbsp; ×</span></div><h3>本周计划</h3><div class="fake-check"><span>✓</span> 整理工作笔记</div><div class="fake-check"><span>✓</span> 阅读 20 分钟</div><div class="fake-check pending"><span>□</span> 周五回顾</div><div class="sticky-foot">已保存 <span>✎</span></div></div>
+    <div class="sticky sticky-small"><div class="small-tag">IDEA #01</div><b>把灵感写在<br>最容易看见的地方。</b><span>✳</span></div>
+    <div class="art-caption"><span>01</span> 记录不必复杂 <span class="rule"></span> LOCAL FIRST</div>
+  </div>
+</section>
+<section class="principles"><div class="container principle-grid">
+  <div><span class="p-index">01 /</span><strong>Freeware</strong><small>免费，无需购买</small></div>
+  <div><span class="p-index">02 /</span><strong>MIT License</strong><small>开放源码，自由学习</small></div>
+  <div><span class="p-index">03 /</span><strong>Local First</strong><small>本地使用无需注册</small></div>
+</div></section>
+<section id="features" class="section container">
+  <div class="section-head"><div><span class="kicker">01 / FEATURES</span><h2>简单之外，<br>实用之内。</h2></div><p>为每天都要打开的桌面记录工具设计。快速、安静、易于管理。</p></div>
+  <div class="feature-grid">
+    <article class="feature"><div class="feature-icon note-icon" aria-hidden="true">▤</div><span class="card-no">01</span><h3>随手记录</h3><p>创建桌面便笺，输入文字随手保存。关闭窗口不等于删除，继续工作时可从托盘找回。</p></article>
+    <article class="feature"><div class="feature-icon" aria-hidden="true">⌘</div><span class="card-no">02</span><h3>一键收纳</h3><p>通过系统托盘隐藏全部便笺，再打开分类笔记库。让工作区保持清爽，不丢失记录。</p></article>
+    <article class="feature"><div class="feature-icon" aria-hidden="true">⌕</div><span class="card-no">03</span><h3>分类与搜索</h3><p>围绕工作、学习、生活等主题整理笔记，全文搜索方便查找。敏感标题和预览可遮蔽，注意这不等于内容加密。</p></article>
+    <article class="feature"><div class="feature-icon" aria-hidden="true">⇄</div><span class="card-no">04</span><h3>多端云同步</h3><p>可在客户端直接注册免费官方云账号，登录同一账号即可在多台 Windows 电脑间同步。也可以选择自建服务端，服务端和部署教程全部开源。</p></article>
+    <article class="feature"><div class="feature-icon" aria-hidden="true">⇩</div><span class="card-no">05</span><h3>导入已有笔记</h3><p>支持借助迁移工具整理 Windows 便笺、Obsidian Markdown 内容。请先备份，并按项目文档配置。</p></article>
+    <article class="feature"><div class="feature-icon" aria-hidden="true">↻</div><span class="card-no">06</span><h3>更新与备份</h3><p>查看设备与版本。自建服务支持管理员推送更新提醒、用户确认安装，提供文件校验、备份及失败回滚。</p></article>
+  </div>
+</section>
+<section id="appearance" class="section container appearance-section">
+  <div class="section-head"><div><span class="kicker">02 / MAKE IT YOURS</span><h2>让桌面，<br>更像你的样子。</h2></div><p>真实 Windows 客户端，多套主题可选。干净的布局与温暖的配色，让每次打开笔记都成为舒适的体验。</p></div>
+  <div class="appearance-gallery">
+    <div class="gallery-toolbar"><div><span class="live-dot"></span><b>DeskNotes 客户端实拍</b><small>演示笔记 · 非真实用户资料</small></div><div class="theme-picker" role="group" aria-label="切换客户端主题预览">
+      <button type="button" aria-pressed="true" data-theme="sage"><i class="theme-swatch sage-swatch"></i>青苔绿</button>
+      <button type="button" aria-pressed="false" data-theme="rose"><i class="theme-swatch rose-swatch"></i>蔷薇粉</button>
+      <button type="button" aria-pressed="false" data-theme="dark"><i class="theme-swatch dark-swatch"></i>深色</button>
+    </div></div>
+    <a id="theme-full" class="gallery-preview" href="assets/ui-sage.png" target="_blank" rel="noopener noreferrer" aria-label="查看当前客户端主题高清截图"><img id="theme-image" src="assets/ui-sage.png" width="1220" height="700" alt="DeskNotes 青苔绿主题的实际客户端界面，使用演示笔记" loading="lazy"></a>
+    <div class="gallery-caption"><span id="theme-caption" aria-live="polite">青苔绿 · 沉静自然</span><span>点击截图查看原始尺寸 ↗</span></div>
+    <noscript><p class="gallery-caption"><a href="assets/ui-rose.png">蔷薇粉主题</a><a href="assets/ui-dark.png">深色主题</a></p></noscript>
+  </div>
+</section>
+<section id="workflow" class="workflow">
+<div class="container workflow-inner">
+  <div class="workflow-copy"><span class="kicker">03 / YOUR NOTES, YOUR CHOICE</span><h2>本地记录，<br>云端随行。</h2><p>本地记录完全无需注册。需要多端同步？在客户端打开「云账户」，直接注册官方免费云账号即可。也可以依据 GitHub 的完整部署教程，在自己的服务器搭建独立服务。</p><p class="small-text">官方云服务运行于作者的阿里云服务器，通过 HTTPS 传输并按账号隔离数据，但不是端到端加密；建议避免上传密码、密钥等敏感信息。自建部署可自行管理账号、权限及备份。</p><a href="https://github.com/weixing29/DeskNotes" target="_blank" rel="noopener noreferrer" class="text-link">获取完整源码与自建部署教程 <span>↗</span></a></div>
+  <div class="flow-card">
+    <div class="flow-label"><span class="live-dot"></span> <span id="cloud-status" role="status" aria-live="polite">官方云 / 自建同步</span><span>OPTIONAL</span></div>
+    <div class="flow-diagram" role="img" aria-label="电脑 A 与电脑 B 通过官方云或自建服务同步笔记">
+      <div class="flow-node"><div class="monitor"><div>▤</div></div><b>电脑 A</b><small>Windows 便笺</small></div>
+      <span class="flow-arrow">⇄</span><div class="flow-node center"><span class="cloud-symbol">☁</span><b>云服务端</b><small>官方 / 自建</small></div>
+      <span class="flow-arrow">⇄</span><div class="flow-node"><div class="monitor"><div>▤</div></div><b>电脑 B</b><small>同账号登录</small></div>
+    </div><div class="flow-bottom"><span>本地笔记独立使用</span> <b>无需云服务也能记录</b></div><div class="quota-box"><span class="quota-heading">官方云 · 免费合理使用配额</span><div class="quota-grid"><div><b id="quota-storage">20 MiB</b><small>每账号空间</small></div><div><b id="quota-notes">1,000</b><small>有效笔记</small></div><div><b id="quota-devices">20</b><small>同步设备</small></div></div><p>注册和使用受当前服务容量及合理使用限制，配额以实际服务端为准。官方服务可能暂停注册或调整容量；重要笔记请定期备份。</p></div>
+  </div>
+</div></section>
+<section id="download" class="section container download-section">
+  <div class="download-panel">
+    <div class="download-top"><div><span class="kicker">04 / GET DESKNOTES</span><h2>免费开始，<br>随时随地记下想法。</h2><p>Windows 桌面版 · 开源软件 · MIT 许可证</p></div><div class="version-card"><span>最新公版</span><strong data-version>开源版</strong><small id="release-status" role="status" aria-live="polite">正在读取版本信息…</small></div></div>
+    <div class="download-links">
+      <a id="direct-download" class="button primary" href="https://github.com/weixing29/DeskNotes/releases/latest" rel="noopener noreferrer"><span id="direct-label">获取 Windows 版本</span><span aria-hidden="true">↓</span></a>
+      <a id="zip-download" class="button dark-outline" href="https://github.com/weixing29/DeskNotes/releases/latest" rel="noopener noreferrer">Windows ZIP 包 <span>↓</span></a>
+      <a class="button dark-outline" href="https://github.com/weixing29/DeskNotes/releases" rel="noopener noreferrer" target="_blank">GitHub Releases <span>↗</span></a>
+    </div>
+    <div id="checksum-wrap" class="checksum" hidden><span>ZIP SHA-256：</span><code id="checksum"></code><button id="copy-sha" type="button">复制</button></div>
+    <div class="download-note">建议仅从官方网站或 GitHub Releases 下载，校验文件摘要。请在 Windows 环境安装和运行。本地使用无需账号；官方云同步可在客户端注册启用。</div>
+  </div>
+</section>
+<section id="support" class="section container support-section">
+  <div class="section-head"><div><span class="kicker">05 / MADE BY AN INDIE DEVELOPER</span><h2>由热爱而生。</h2></div><p>独立开发，持续改进。欢迎提出建议、提交问题或分享使用体验。</p></div>
+  <div class="support-grid">
+    <article class="author-card"><span class="author-initial">F<span>.</span></span><div><span class="kicker">THE AUTHOR</span><h3>Ffreeword</h3><p>魏星 · 独立开发者</p><p>DeskNotes 永远欢迎你的反馈。开源让工具保持开放，真正服务于日常工作与生活。</p><a class="text-link" href="https://github.com/weixing29/DeskNotes/issues" target="_blank" rel="noopener noreferrer">反馈问题 / GitHub Issues ↗</a></div></article>
+    <article class="qr-card"><div class="qr-heading"><span class="qr-icon contact-color">☏</span><div><h3>联系作者</h3><p>使用微信扫码添加</p></div></div><a class="qr-link contact-qr" href="https://www.roxilingt.com/desknotes/assets/wechat-contact.jpg" target="_blank" rel="noopener noreferrer" aria-label="查看联系作者微信二维码原尺寸"><img src="https://www.roxilingt.com/desknotes/assets/wechat-contact.jpg" alt="联系作者的微信二维码" width="888" height="1135" loading="lazy"></a><small>点击二维码可放大查看</small></article>
+    <article class="qr-card"><div class="qr-heading"><span class="qr-icon donation-color">♡</span><div><h3>请作者喝杯咖啡</h3><p>自愿支持 · 不影响功能</p></div></div><a class="qr-link donation-qr" href="https://www.roxilingt.com/desknotes/assets/wechat-donate.png" target="_blank" rel="noopener noreferrer" aria-label="查看微信打赏二维码原尺寸"><img src="https://www.roxilingt.com/desknotes/assets/wechat-donate.png" alt="自愿打赏作者的微信支付二维码" width="1242" height="1470" loading="lazy"></a><small>软件免费，打赏完全自愿</small></article>
+  </div>
+</section>
+</main>
+<footer class="footer"><div class="container footer-inner"><a class="brand" href="./"><span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i></span><span>DeskNotes<span class="brand-dot">.</span></span></a><div><span>© 2026 Ffreeword · MIT</span><a href="https://github.com/weixing29/DeskNotes" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href="#main">返回顶部 ↑</a></div></div></footer>
+</body>
+</html>
+
+

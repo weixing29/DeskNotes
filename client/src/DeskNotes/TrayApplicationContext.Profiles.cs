@@ -1,10 +1,11 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Drawing;
 using System.Diagnostics;
 using System.Windows.Forms;
 namespace DeskNotes {
  internal sealed partial class TrayApplicationContext {
+    private Form activeLibraryForm;
     private bool IsProfileLocked {get {return File.Exists(Path.Combine(AppPaths.Root,"profile-locked.txt"));}}
     private void LockProfile(){try{if(File.Exists(Path.Combine(AppPaths.Root,"bound-account.txt")))File.WriteAllText(Path.Combine(AppPaths.Root,"profile-locked.txt"),"locked");}catch{}}
     private void UnlockProfile(){try{string f=Path.Combine(AppPaths.Root,"profile-locked.txt");if(File.Exists(f))File.Delete(f);}catch{}}

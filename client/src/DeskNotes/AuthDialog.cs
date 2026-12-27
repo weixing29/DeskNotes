@@ -13,103 +13,37 @@ namespace DeskNotes
 
         internal AuthDialog()
         {
+            var theme=ModernTheme.Load();
             Text = "DeskNotes 云账户";
             FormBorderStyle = FormBorderStyle.FixedDialog;
             StartPosition = FormStartPosition.CenterParent;
             MaximizeBox = false;
             MinimizeBox = false;
-            ClientSize = new Size(430, 280);
-            Font = new Font("Segoe UI", 9.5f, FontStyle.Regular, GraphicsUnit.Point);
-            BackColor = Color.White;
-
-            Label title = new Label
-            {
-                Text = CloudApi.IsOfficialServer?"登录或注册官方云账户":"登录或注册自建云账户",
-                Font = new Font("Segoe UI Semibold", 15f, FontStyle.Regular, GraphicsUnit.Point),
-                AutoSize = true,
-                Location = new Point(24, 20)
-            };
+            AutoScaleMode=AutoScaleMode.Dpi;
+            ClientSize = new Size(470, 374);
+            Font = ModernUi.Font(10,false);
+            BackColor = theme.Canvas;
+            ForeColor=theme.Ink;
+            var mark=new ModernMark {Text="D",Font=ModernUi.Font(22,true),BackColor=theme.Accent,ForeColor=theme.AccentInk,TextAlign=ContentAlignment.MiddleCenter,Location=new Point(24,21),Size=new Size(48,48)};
+            Controls.Add(mark);
+            var title=new Label {Text=CloudApi.IsOfficialServer?"DeskNotes 官方云账户":"DeskNotes 自建云账户",Font=ModernUi.Font(16,true),AutoSize=true,Location=new Point(85,21),ForeColor=theme.Ink};
             Controls.Add(title);
-
-            Label usernameLabel = new Label
-            {
-                Text = "用户名",
-                AutoSize = true,
-                Location = new Point(24, 70)
-            };
-            usernameInput = new TextBox
-            {
-                Location = new Point(24, 92),
-                Width = 382,
-                Height = 30,
-                Font = new Font("Segoe UI", 10f, FontStyle.Regular, GraphicsUnit.Point),
-                AccessibleName = "用户名"
-            };
-            Label passwordLabel = new Label
-            {
-                Text = "密码（至少 8 位）",
-                AutoSize = true,
-                Location = new Point(24, 136)
-            };
-            passwordInput = new TextBox
-            {
-                Location = new Point(24, 158),
-                Width = 382,
-                Height = 30,
-                UseSystemPasswordChar = true,
-                Font = new Font("Segoe UI", 10f, FontStyle.Regular, GraphicsUnit.Point),
-                AccessibleName = "密码"
-            };
-            errorLabel = new Label
-            {
-                Text = string.Empty,
-                ForeColor = Color.FromArgb(190, 45, 45),
-                AutoSize = false,
-                Width = 382,
-                Height = 34,
-                Location = new Point(24, 196)
-            };
-            Controls.Add(usernameLabel);
-            Controls.Add(usernameInput);
-            Controls.Add(passwordLabel);
-            Controls.Add(passwordInput);
-            Controls.Add(errorLabel);
-
-            FlowLayoutPanel buttons = new FlowLayoutPanel
-            {
-                FlowDirection = FlowDirection.RightToLeft,
-                Dock = DockStyle.Bottom,
-                Height = 58,
-                Padding = new Padding(0, 10, 24, 10),
-                BackColor = Color.FromArgb(248, 249, 251)
-            };
-            Button cancel = new Button
-            {
-                Text = "取消",
-                DialogResult = DialogResult.Cancel,
-                Width = 88,
-                Height = 34,
-                FlatStyle = FlatStyle.Flat,
-                BackColor = Color.White
-            };
-            Button register = new Button
-            {
-                Text = "注册",
-                Width = 88,
-                Height = 34,
-                FlatStyle = FlatStyle.Flat,
-                BackColor = Color.White
-            };
-            Button login = new Button
-            {
-                Text = "登录",
-                DialogResult = DialogResult.OK,
-                Width = 88,
-                Height = 34,
-                FlatStyle = FlatStyle.Flat,
-                BackColor = Color.FromArgb(245, 197, 66),
-                ForeColor = Color.FromArgb(48, 42, 24)
-            };
+            var subtitle=new Label {Text="欢迎回来  ·  同步你的个人笔记",AutoSize=true,Font=ModernUi.Font(10,false),Location=new Point(87,50),ForeColor=theme.Muted};
+            Controls.Add(subtitle);
+            var card=new ModernCard {Location=new Point(24,87),Size=new Size(422,211),BackColor=theme.Surface};
+            var usernameLabel=new Label {Text="用户名",AutoSize=true,Location=new Point(16,12),ForeColor=theme.Ink};
+            usernameInput=new TextBox {Location=new Point(12,9),Width=365,BorderStyle=BorderStyle.None,BackColor=theme.Rail,ForeColor=theme.Ink,Font=ModernUi.Font(11,false),AccessibleName="用户名"};
+            var userBox=new ModernCard {Location=new Point(16,37),Size=new Size(390,43),BackColor=theme.Rail};userBox.Controls.Add(usernameInput);
+            var passwordLabel=new Label {Text="密码（至少 8 位）",AutoSize=true,Location=new Point(16,93),ForeColor=theme.Ink};
+            passwordInput=new TextBox {Location=new Point(12,9),Width=365,BorderStyle=BorderStyle.None,BackColor=theme.Rail,ForeColor=theme.Ink,UseSystemPasswordChar=true,Font=ModernUi.Font(11,false),AccessibleName="密码"};
+            var pwdBox=new ModernCard {Location=new Point(16,118),Size=new Size(390,43),BackColor=theme.Rail};pwdBox.Controls.Add(passwordInput);
+            errorLabel=new Label {Text="",ForeColor=theme==ModernTheme.Themes[5]?Color.LightPink:Color.FromArgb(157,40,61),AutoSize=false,Width=390,Height=42,Location=new Point(16,165)};
+            card.Controls.AddRange(new Control[]{usernameLabel,userBox,passwordLabel,pwdBox,errorLabel});
+            Controls.Add(card);
+            var buttons=new FlowLayoutPanel {FlowDirection=FlowDirection.RightToLeft,Dock=DockStyle.Bottom,Height=64,Padding=new Padding(0,6,20,10),BackColor=theme.Canvas};
+            var cancel=new ModernButton("取消",96,false){DialogResult=DialogResult.Cancel,Theme=theme};
+            var register=new ModernButton("注册新账户",128,false){Theme=theme};
+            var login=new ModernButton("登录",100,true){DialogResult=DialogResult.OK,Theme=theme};
             register.Click += register_Click;
             buttons.Controls.Add(cancel);
             buttons.Controls.Add(register);

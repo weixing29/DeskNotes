@@ -52,12 +52,14 @@ namespace DeskNotes
         {
             if (headerPanel == null || footerPanel == null) return;
 
+            ModernUi.RegionFor(this, 14);
             int right = Width;
             deleteButton.SetBounds(right - 42, 8, 30, 28);
             minimizeButton.SetBounds(right - 78, 8, 30, 28);
             topButton.SetBounds(right - 118, 8, 36, 28);
             colorButton.SetBounds(right - 156, 8, 34, 28);
             titleLabel.Width = Math.Max(50, Width - 178);
+            foreach (Button b in new Button[]{colorButton, topButton, minimizeButton, deleteButton}) ModernUi.RegionFor(b, 7);
 
             resizeGrip.SetBounds(Width - 22, footerPanel.Height - 22, 20, 20);
             hintLabel.Visible = Width >= 420;

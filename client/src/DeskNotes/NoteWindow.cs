@@ -48,7 +48,7 @@ namespace DeskNotes
                 ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
 
             headerPanel = new Panel { Dock = DockStyle.Top, Height = 44 };
-            contentPanel = new Panel { Dock = DockStyle.Fill, Padding = new Padding(14, 5, 14, 8) };
+            contentPanel = new Panel { Dock = DockStyle.Fill, Padding = new Padding(18, 12, 18, 12) };
             footerPanel = new Panel { Dock = DockStyle.Bottom, Height = 28 };
             titleLabel = new Label
             {
@@ -58,7 +58,7 @@ namespace DeskNotes
                 Height = 24,
                 Location = new Point(14, 10),
                 TextAlign = ContentAlignment.MiddleLeft,
-                Font = new Font("Segoe UI Semibold", 10f, FontStyle.Regular, GraphicsUnit.Point)
+                Font = new Font("Microsoft YaHei UI", 10f, FontStyle.Regular, GraphicsUnit.Point)
             };
             statusLabel = new Label
             {
