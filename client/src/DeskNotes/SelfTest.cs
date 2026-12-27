@@ -42,6 +42,9 @@ namespace DeskNotes
             var privateNote=new NoteData{Text="example password",Title="Test",Source="Obsidian"};
             NoteClassifier.Apply(privateNote);
             Assert(privateNote.Category=="账户与安全","Private category not assigned");
+            var opaque=new NoteData{Text="SampleAbc987xyzDEF123456789012345 extra",Category="开发与服务器",CategoryLocked=true};
+            Assert(NoteClassifier.IsSensitive(opaque) && NoteClassifier.DisplayTitle(opaque)=="私密笔记","Opaque private title was not hidden");
+            NoteClassifier.Apply(opaque); Assert(opaque.Category=="开发与服务器","Locked category overwritten");
             var solar=new NoteData{Text="OPV 光伏 薄膜",Title="新能源"};
             NoteClassifier.Apply(solar); Assert(solar.Category=="OPV光伏与新能源","Topic classification failed");
             solar.Category="项目与待办";solar.CategoryLocked=true;NoteClassifier.Apply(solar);Assert(solar.Category=="项目与待办","Manual category overwritten");
@@ -177,6 +180,25 @@ namespace DeskNotes
             Assert(loadedSession.Username == "alice", "Cloud session username was not preserved.");
             sessionStore.Clear();
             Assert(sessionStore.Load() == null, "Cloud session was not cleared.");
+            string oldRoot=Environment.GetEnvironmentVariable("DESKNOTES_DATA_DIR");
+            string isolated=Path.Combine(root,"close-test"); Environment.SetEnvironmentVariable("DESKNOTES_DATA_DIR",isolated);
+            try {
+                using(var context=new TrayApplicationContext(true)) {
+                    context.NewNote();
+                    var field=typeof(TrayApplicationContext).GetField("noteWindows",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic);
+                    var windows=(System.Collections.Generic.List<NoteWindow>)field.GetValue(context);
+                    var window=windows[0];
+                    var button=(Button)typeof(NoteWindow).GetField("deleteButton",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic).GetValue(window);
+                    button.PerformClick();
+                    Assert(!window.Visible && !window.IsDisposed && !window.Data.Deleted,"X did not hide safely");
+                    window.Show();window.Close();
+                    Assert(!window.Visible && !window.IsDisposed && !window.Data.Deleted,"Alt-F4/system close did not hide safely");
+                    var testData=new StorageService(isolated).LoadData();
+                    Assert(testData.Notes.Exists(n=>n.Id==window.Data.Id && !n.Deleted),"Hidden note not safely persisted");
+                    window.ForceClose();
+                }
+            } finally { Environment.SetEnvironmentVariable("DESKNOTES_DATA_DIR",oldRoot); }
+
         }
 
         private static string CreateImageRtf()

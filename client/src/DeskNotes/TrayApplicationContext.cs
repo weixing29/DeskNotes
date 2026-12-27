@@ -54,6 +54,7 @@ namespace DeskNotes
             trayMenu.Items.Add(syncNowItem);
             trayMenu.Items.Add(logoutItem);
             trayMenu.Items.Add(updateItem);
+            trayMenu.Items.Add(new ToolStripMenuItem("管理后台", null, delegate { OpenAdminPage(); }));
             trayMenu.Items.Add(new ToolStripSeparator());
             trayMenu.Items.Add(topMostItem);
             trayMenu.Items.Add(startupItem);
@@ -97,6 +98,8 @@ namespace DeskNotes
         }
 
         internal AppSettings Settings { get { return settings; } }
+
+        private void OpenAdminPage() { try { Process.Start(new ProcessStartInfo("https://www.roxilingt.com/desknotes-api/admin/"){UseShellExecute=true}); } catch(Exception ex) { ShowError("无法打开管理后台",ex.Message); } }
 
         private Icon LoadTrayIcon()
         {

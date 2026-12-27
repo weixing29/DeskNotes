@@ -58,13 +58,13 @@ namespace DeskNotes {
    } catch {}
   }
   private void ShowLibrary(){
-   using(var f=new Form {Text="DeskNotes 1.3 · 笔记库",Width=1080,Height=720,MinimumSize=new Size(840,480),StartPosition=FormStartPosition.CenterScreen,Font=new Font("Microsoft YaHei UI",10f),BackColor=Color.FromArgb(245,247,250)}){
+   using(var f=new Form {Text="DeskNotes "+UpdateService.CurrentVersion.ToString(3)+" · 笔记库",Width=1080,Height=720,MinimumSize=new Size(840,480),StartPosition=FormStartPosition.CenterScreen,Font=new Font("Microsoft YaHei UI",10f),BackColor=Color.FromArgb(245,247,250)}){
     var head=new FlowLayoutPanel{Dock=DockStyle.Top,Height=64,Padding=new Padding(10),WrapContents=false,AutoScroll=true};
     var category=new ComboBox{Width=155,DropDownStyle=ComboBoxStyle.DropDownList};category.Items.Add("全部分类");category.Items.AddRange(NoteClassifier.Categories);category.SelectedIndex=0;
     var source=new ComboBox{Width=116,DropDownStyle=ComboBoxStyle.DropDownList};source.Items.AddRange(new object[]{"全部来源","Windows便笺","Obsidian","DeskNotes"});source.SelectedIndex=0;
     var query=new TextBox{Width=170};var count=new Label{AutoSize=true,Padding=new Padding(5,6,0,0)};
-    var sync=new Button{Text="立即同步",AutoSize=true};var login=new Button{Text="云账户",AutoSize=true};var add=new Button{Text="新建便笺",AutoSize=true};var upgrade=new Button{Text="检查升级",AutoSize=true};
-    head.Controls.AddRange(new Control[]{category,source,new Label{Text="搜索",AutoSize=true,Padding=new Padding(4,7,0,0)},query,sync,login,add,upgrade});
+    var sync=new Button{Text="立即同步",AutoSize=true};var login=new Button{Text="云账户",AutoSize=true};var add=new Button{Text="新建便笺",AutoSize=true};var upgrade=new Button{Text="检查升级",AutoSize=true};var admin=new Button{Text="管理后台",AutoSize=true};
+    head.Controls.AddRange(new Control[]{category,source,new Label{Text="搜索",AutoSize=true,Padding=new Padding(4,7,0,0)},query,sync,login,add,upgrade,admin});
     var list=new ListView{Dock=DockStyle.Fill,View=View.Details,FullRowSelect=true,HideSelection=false,MultiSelect=false};
     list.Columns.Add("笔记标题",310); list.Columns.Add("分类",135); list.Columns.Add("来源",100);list.Columns.Add("修改时间",125);
     var split=new SplitContainer{Dock=DockStyle.Fill};split.Panel1.Controls.Add(list);
@@ -89,12 +89,12 @@ namespace DeskNotes {
       }
       list.EndUpdate();count.Text=list.Items.Count+" / "+total+" 篇 · "+(cloudSync==null?"未登录":cloudSync.Status);if(selected()==null)preview.Clear();
     };
-    list.SelectedIndexChanged+=delegate{var n=selected();preview.Text=n==null?"":n.Category=="账户与安全"?"私密笔记，点击“打开 / 编辑”查看。":(n.Text??"");if(n!=null)overrideCat.SelectedItem=n.CategoryLocked?n.Category:"自动分类";};
+    list.SelectedIndexChanged+=delegate{var n=selected();preview.Text=n==null?"":NoteClassifier.IsSensitive(n)?"私密笔记，点击“打开 / 编辑”查看。":(n.Text??"");if(n!=null)overrideCat.SelectedItem=n.CategoryLocked?n.Category:"自动分类";};
     Action openSelected=delegate{var n=selected();if(n!=null){f.Close();CreateNoteWindow(n,true);}};
     open.Click+=delegate{openSelected();};list.DoubleClick+=delegate{openSelected();};
     apply.Click+=delegate{var n=selected();if(n==null)return;n.CategoryLocked=overrideCat.SelectedIndex>0;n.Category=n.CategoryLocked?(string)overrideCat.SelectedItem:null;NoteClassifier.Apply(n);n.ModifiedUtc=DateTime.UtcNow;SaveAll(false);refresh();};
     category.SelectedIndexChanged+=delegate{refresh();};source.SelectedIndexChanged+=delegate{refresh();};query.TextChanged+=delegate{refresh();};
-    sync.Click+=delegate{SaveAll(false);SyncNow();refresh();};login.Click+=delegate{ShowAccount();refresh();};add.Click+=delegate{f.Close();NewNote();};upgrade.Click+=delegate{CheckForUpdate(false);};
+    sync.Click+=delegate{SaveAll(false);SyncNow();refresh();};login.Click+=delegate{ShowAccount();refresh();};add.Click+=delegate{f.Close();NewNote();};upgrade.Click+=delegate{CheckForUpdate(false);};admin.Click+=delegate{OpenAdminPage();};
     using(var timer=new Timer{Interval=5000}){timer.Tick+=delegate{if(!f.IsDisposed && !overrideCat.DroppedDown && seenRevision!=libraryRevision)refresh(); if(!f.IsDisposed)count.Text=list.Items.Count+" / "+libraryNotes.Values.Count(n=>!n.Deleted)+" 篇 · "+(cloudSync==null?"未登录":cloudSync.Status);};timer.Start();refresh();f.ShowDialog();timer.Stop();}
    }
   }

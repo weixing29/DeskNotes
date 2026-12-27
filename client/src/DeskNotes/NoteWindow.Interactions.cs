@@ -383,7 +383,7 @@ namespace DeskNotes
 
         private void deleteButton_Click(object sender, EventArgs e)
         {
-            RequestDelete();
+            minimizeButton_Click(sender,e);
         }
 
         private void editor_TextChanged(object sender, EventArgs e)
@@ -418,10 +418,10 @@ namespace DeskNotes
 
         protected override void OnFormClosing(FormClosingEventArgs e)
         {
-            if (!suppressClose)
+            if (!suppressClose && e.CloseReason == CloseReason.UserClosing)
             {
                 e.Cancel = true;
-                RequestDelete();
+                minimizeButton_Click(this,EventArgs.Empty);
                 return;
             }
             base.OnFormClosing(e);
@@ -449,7 +449,7 @@ namespace DeskNotes
             }
             else if (e.Control && e.KeyCode == Keys.W)
             {
-                RequestDelete();
+                minimizeButton_Click(this,EventArgs.Empty);
                 e.Handled = true;
                 e.SuppressKeyPress = true;
             }

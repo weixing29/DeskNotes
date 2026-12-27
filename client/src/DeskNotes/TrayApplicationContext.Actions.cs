@@ -113,7 +113,7 @@ namespace DeskNotes
             if (note == null || note.IsDisposed) return;
             if (settings.ConfirmBeforeDelete)
             {
-                string preview = note.Data.Text ?? string.Empty;
+                string preview = NoteClassifier.IsSensitive(note.Data) ? "（私密笔记）" : (note.Data.Text ?? string.Empty);
                 if (preview.Length > 90) preview = preview.Substring(0, 90) + "…";
                 if (string.IsNullOrWhiteSpace(preview)) preview = "（空白便笺）";
                 DialogResult result = MessageBox.Show(
