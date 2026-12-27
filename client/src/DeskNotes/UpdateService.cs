@@ -110,12 +110,20 @@ namespace DeskNotes
                 "  if ((Get-Date) -gt $deadline) { throw 'DeskNotes did not exit.' }\r\n" +
                 "  Start-Sleep -Milliseconds 500\r\n" +
                 "}\r\n" +
-                "$backup = $target + '.previous'\r\n" +
-                "Copy-Item -LiteralPath $target -Destination $backup -Force\r\n" +
-                "$stage = $target + ' .pending'.Trim()\r\n" +
-                "Copy-Item -LiteralPath $source -Destination $stage -Force\r\n" +
-                "[IO.File]::Replace($stage,$target,$null)\r\n" +
-                "Start-Process -FilePath $target -ArgumentList '--minimized' -WindowStyle Hidden\r\n";
+                "$backup = $target + '.previous-' + (Get-Date -Format 'yyyyMMdd-HHmmss-fff')\r\n" +
+                "$stage = $target + '.pending'\r\n" +
+                "$log = Join-Path (Split-Path -Parent $target) 'update.log'\r\n" +
+                "try {\r\n" +
+                "  Copy-Item -LiteralPath $source -Destination $stage -Force\r\n" +
+                "  [IO.File]::Replace($stage,$target,$backup)\r\n" +
+                "  Add-Content -LiteralPath $log -Value ('Updated ' + (Get-Date -Format o))\r\n" +
+                "  Start-Process -FilePath $target -ArgumentList '--minimized' -WindowStyle Hidden\r\n" +
+                "} catch {\r\n" +
+                "  Add-Content -LiteralPath $log -Value ('Update failed: ' + $_.Exception.GetType().Name)\r\n" +
+                "  if (Test-Path -LiteralPath $backup) { Copy-Item -LiteralPath $backup -Destination $target -Force }\r\n" +
+                "  if (Test-Path -LiteralPath $target) { Start-Process -FilePath $target -ArgumentList '--minimized' -WindowStyle Hidden }\r\n" +
+                "  throw\r\n" +
+                "}\r\n";
         }
 
         private static void CopyStream(Stream input, Stream output)

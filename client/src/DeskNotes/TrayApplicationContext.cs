@@ -50,6 +50,7 @@ namespace DeskNotes
 
             trayMenu.Items.Add(newItem);
             trayMenu.Items.Add(showAllItem);
+            trayMenu.Items.Add(new ToolStripMenuItem("隐藏全部便笺", null, delegate { HideAllNotes(); }));
             trayMenu.Items.Add(accountItem);
             trayMenu.Items.Add(syncNowItem);
             trayMenu.Items.Add(logoutItem);

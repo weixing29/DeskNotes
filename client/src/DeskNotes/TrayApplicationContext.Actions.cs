@@ -33,6 +33,8 @@ namespace DeskNotes
             UpdateMenuState();
         }
 
+        private void HideAllNotes() { SaveAll(false); foreach (NoteWindow window in new List<NoteWindow>(noteWindows)) if (!window.IsDisposed) window.Hide(); }
+
         private void ShowAllNotes()
         {
             ShowLibrary();

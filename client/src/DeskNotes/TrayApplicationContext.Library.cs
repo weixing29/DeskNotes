@@ -28,6 +28,7 @@ namespace DeskNotes {
   private static string HashText(string text) {
    using(var sha=SHA256.Create())return BitConverter.ToString(sha.ComputeHash(Encoding.UTF8.GetBytes(text??""))).Replace("-","").ToLowerInvariant();
   }
+  private static bool MatchesSourceHash(string value,string hash) { string body=value??""; string lf=body.Replace("\r\n","\n").Replace("\r","\n"); return HashText(body)==hash || HashText(lf)==hash || HashText(lf.Replace("\n","\r\n"))==hash; }
   private void CheckImportedNotes() {
    RunSourceBridge();
    string path=Path.Combine(AppPaths.Root,"import-inbox.json");
@@ -43,7 +44,7 @@ namespace DeskNotes {
      NoteData existing;
      if(libraryNotes.TryGetValue(note.Id,out existing)){
       if(existing.Deleted || existing.SourceHash==note.SourceHash)continue;
-      if(HashText(existing.Text)!=existing.SourceHash || FindNoteWindow(existing.Id)!=null){
+      if(!MatchesSourceHash(existing.Text,existing.SourceHash) || FindNoteWindow(existing.Id)!=null){
        note.Id=HashText(note.Id+"|"+note.SourceHash).Substring(0,32);
        if(libraryNotes.ContainsKey(note.Id))continue;
        note.Title=(note.Title??"导入笔记")+"（来源更新，保留原编辑）";
@@ -71,7 +72,7 @@ namespace DeskNotes {
     var preview=new TextBox{ReadOnly=true,Multiline=true,ScrollBars=ScrollBars.Vertical,Dock=DockStyle.Fill,Font=new Font("Microsoft YaHei UI",11f)};split.Panel2.Controls.Add(preview);
     var bottom=new FlowLayoutPanel{Dock=DockStyle.Bottom,Height=56,Padding=new Padding(10),WrapContents=false};
     var open=new Button{Text="打开 / 编辑",AutoSize=true};var overrideCat=new ComboBox{Width=160,DropDownStyle=ComboBoxStyle.DropDownList};overrideCat.Items.Add("自动分类");overrideCat.Items.AddRange(NoteClassifier.Categories);overrideCat.SelectedIndex=0;
-    var apply=new Button{Text="应用分类",AutoSize=true};bottom.Controls.AddRange(new Control[]{open,overrideCat,apply,count});
+    var apply=new Button{Text="应用分类",AutoSize=true};var hideAll=new Button{Text="隐藏全部便笺",AutoSize=true};bottom.Controls.AddRange(new Control[]{open,overrideCat,apply,hideAll,count});hideAll.Click+=delegate{HideAllNotes();f.Close();};
     f.Controls.Add(split);f.Controls.Add(bottom);f.Controls.Add(head);
     f.Shown+=delegate{split.SplitterDistance=Math.Min(split.Width-220,670);};
     Func<NoteData> selected=delegate{return list.SelectedItems.Count==0?null:(NoteData)list.SelectedItems[0].Tag;};
