@@ -72,7 +72,7 @@ namespace DeskNotes {
     var preview=new TextBox{ReadOnly=true,Multiline=true,ScrollBars=ScrollBars.Vertical,Dock=DockStyle.Fill,Font=new Font("Microsoft YaHei UI",11f)};split.Panel2.Controls.Add(preview);
     var bottom=new FlowLayoutPanel{Dock=DockStyle.Bottom,Height=56,Padding=new Padding(10),WrapContents=false};
     var open=new Button{Text="打开 / 编辑",AutoSize=true};var overrideCat=new ComboBox{Width=160,DropDownStyle=ComboBoxStyle.DropDownList};overrideCat.Items.Add("自动分类");overrideCat.Items.AddRange(NoteClassifier.Categories);overrideCat.SelectedIndex=0;
-    var apply=new Button{Text="应用分类",AutoSize=true};var hideAll=new Button{Text="隐藏全部便笺",AutoSize=true};bottom.Controls.AddRange(new Control[]{open,overrideCat,apply,hideAll,count});hideAll.Click+=delegate{HideAllNotes();f.Close();};
+    var apply=new Button{Text="应用分类",AutoSize=true};var hideAll=new Button{Text="隐藏全部便笺",AutoSize=true};var info=new Button{Text="设备信息",AutoSize=true};bottom.Controls.AddRange(new Control[]{open,overrideCat,apply,hideAll,info,count});info.Click+=delegate{ShowDeviceInfo();};hideAll.Click+=delegate{HideAllNotes();f.Close();};
     f.Controls.Add(split);f.Controls.Add(bottom);f.Controls.Add(head);
     f.Shown+=delegate{split.SplitterDistance=Math.Min(split.Width-220,670);};
     Func<NoteData> selected=delegate{return list.SelectedItems.Count==0?null:(NoteData)list.SelectedItems[0].Tag;};
@@ -88,7 +88,7 @@ namespace DeskNotes {
        if(term.Length>0 && (n.Title??"").IndexOf(term,StringComparison.OrdinalIgnoreCase)<0 && (n.Text??"").IndexOf(term,StringComparison.OrdinalIgnoreCase)<0 && (n.Category??"").IndexOf(term,StringComparison.OrdinalIgnoreCase)<0)continue;
        var item=new ListViewItem(new[]{NoteClassifier.DisplayTitle(n),n.Category??"",n.Source??"",n.ModifiedUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm")});item.Tag=n;list.Items.Add(item);if(n.Id==old)item.Selected=true;
       }
-      list.EndUpdate();count.Text=list.Items.Count+" / "+total+" 篇 · "+(cloudSync==null?"未登录":cloudSync.Status);if(selected()==null)preview.Clear();
+      list.EndUpdate();count.Text="v"+UpdateService.CurrentVersion.ToString(3)+" · "+list.Items.Count+" / "+total+" 篇 · "+(cloudSync==null?"未登录":cloudSync.Status);if(selected()==null)preview.Clear();
     };
     list.SelectedIndexChanged+=delegate{var n=selected();preview.Text=n==null?"":NoteClassifier.IsSensitive(n)?"私密笔记，点击“打开 / 编辑”查看。":(n.Text??"");if(n!=null)overrideCat.SelectedItem=n.CategoryLocked?n.Category:"自动分类";};
     Action openSelected=delegate{var n=selected();if(n!=null){f.Close();CreateNoteWindow(n,true);}};
@@ -96,7 +96,7 @@ namespace DeskNotes {
     apply.Click+=delegate{var n=selected();if(n==null)return;n.CategoryLocked=overrideCat.SelectedIndex>0;n.Category=n.CategoryLocked?(string)overrideCat.SelectedItem:null;NoteClassifier.Apply(n);n.ModifiedUtc=DateTime.UtcNow;SaveAll(false);refresh();};
     category.SelectedIndexChanged+=delegate{refresh();};source.SelectedIndexChanged+=delegate{refresh();};query.TextChanged+=delegate{refresh();};
     sync.Click+=delegate{SaveAll(false);SyncNow();refresh();};login.Click+=delegate{ShowAccount();refresh();};add.Click+=delegate{f.Close();NewNote();};upgrade.Click+=delegate{CheckForUpdate(false);};admin.Click+=delegate{OpenAdminPage();};
-    using(var timer=new Timer{Interval=5000}){timer.Tick+=delegate{if(!f.IsDisposed && !overrideCat.DroppedDown && seenRevision!=libraryRevision)refresh(); if(!f.IsDisposed) upgrade.Text=UpdateButtonText; if(!f.IsDisposed)count.Text=list.Items.Count+" / "+libraryNotes.Values.Count(n=>!n.Deleted)+" 篇 · "+(cloudSync==null?"未登录":cloudSync.Status);};timer.Start();refresh();f.ShowDialog();timer.Stop();}
+    using(var timer=new Timer{Interval=5000}){timer.Tick+=delegate{if(!f.IsDisposed && !overrideCat.DroppedDown && seenRevision!=libraryRevision)refresh(); if(!f.IsDisposed) upgrade.Text=UpdateButtonText; if(!f.IsDisposed)count.Text="v"+UpdateService.CurrentVersion.ToString(3)+" · "+list.Items.Count+" / "+libraryNotes.Values.Count(n=>!n.Deleted)+" 篇 · "+(cloudSync==null?"未登录":cloudSync.Status);};timer.Start();refresh();f.ShowDialog();timer.Stop();}
    }
   }
  }

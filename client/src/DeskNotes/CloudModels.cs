@@ -147,6 +147,7 @@ namespace DeskNotes
     {
         [DataMember(Name = "version")]
         public string Version { get; set; }
+        public bool DeviceRegistered { get; set; }
         [DataMember(Name = "pushId")] public string PushId { get; set; }
         [DataMember(Name = "pushedAt")] public string PushedAt { get; set; }
         [DataMember(Name = "pushedVersion")] public string PushedVersion { get; set; }

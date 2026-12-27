@@ -72,14 +72,16 @@ namespace DeskNotes
                     throw new InvalidOperationException("更新包 SHA-256 校验失败。");
             }
 
-            ZipFile.ExtractToDirectory(zipPath, packageDir);
             string sourceExe = Path.Combine(packageDir, "DeskNotes.exe");
-            if (!File.Exists(sourceExe))
-            {
-                string[] matches = Directory.GetFiles(packageDir, "DeskNotes.exe", SearchOption.AllDirectories);
-                if (matches.Length == 0)
-                    throw new FileNotFoundException("更新包中未找到 DeskNotes.exe。");
-                sourceExe = matches[0];
+            using (ZipArchive zip=ZipFile.OpenRead(zipPath)) {
+                ZipArchiveEntry candidate=null;
+                foreach(ZipArchiveEntry entry in zip.Entries) {
+                    if(!string.Equals(entry.Name,"DeskNotes.exe",StringComparison.OrdinalIgnoreCase))continue;
+                    if(candidate!=null || entry.Length<=0 || entry.Length>128L*1024*1024)throw new InvalidOperationException("更新包中的可执行文件异常。");
+                    candidate=entry;
+                }
+                if(candidate==null)throw new FileNotFoundException("更新包中未找到 DeskNotes.exe。");
+                using(Stream input=candidate.Open())using(FileStream output=File.Create(sourceExe))CopyStream(input,output);
             }
 
             Version expected; if (!Version.TryParse(info.Version,out expected)) throw new InvalidOperationException("版本格式错误。");
@@ -124,7 +126,8 @@ namespace DeskNotes
                 "  Copy-Item -LiteralPath $source -Destination $stage -Force\r\n" +
                 "  [IO.File]::Replace($stage,$target,$backup)\r\n" +
                 "  Add-Content -LiteralPath $log -Value ('Updated ' + (Get-Date -Format o))\r\n" +
-                "  Start-Process -FilePath $target -ArgumentList '--minimized' -WindowStyle Hidden\r\n" +
+                "  $newProc = Start-Process -FilePath $target -ArgumentList '--minimized' -WindowStyle Hidden -PassThru\r\n" +
+                "  Start-Sleep -Seconds 3; if ($newProc.HasExited) { throw 'Updated client exited during startup.' }\r\n" +
                 "} catch {\r\n" +
                 "  Add-Content -LiteralPath $log -Value ('Update failed: ' + $_.Exception.GetType().Name)\r\n" +
                 "  if (Test-Path -LiteralPath $backup) { Copy-Item -LiteralPath $backup -Destination $target -Force }\r\n" +
@@ -136,9 +139,8 @@ namespace DeskNotes
         private static void CopyStream(Stream input, Stream output)
         {
             byte[] buffer = new byte[81920];
-            int read;
-            while ((read = input.Read(buffer, 0, buffer.Length)) > 0)
-                output.Write(buffer, 0, read);
+            int read; long bytes=0;
+            while ((read = input.Read(buffer, 0, buffer.Length)) > 0) { bytes+=read; if(bytes>128L*1024*1024)throw new InvalidOperationException("更新包超过128MB限制。"); output.Write(buffer,0,read); }
         }
 
         private static string ComputeSha256(string path)

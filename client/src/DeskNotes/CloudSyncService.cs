@@ -35,7 +35,7 @@ namespace DeskNotes
         internal UpdateInfo CheckDeviceUpdate(DeviceUpdateRequest device) {
             CloudSession current=session;
             if(current==null)return api.GetLatestVersion();
-            try{return api.CheckDeviceUpdate(current.Token,device);}
+            try{UpdateInfo info=api.CheckDeviceUpdate(current.Token,device);if(info!=null)info.DeviceRegistered=true;return info;}
             catch(CloudApiException ex){if(ex.StatusCode==401 || ex.StatusCode==404)return api.GetLatestVersion();throw;}
         }
 

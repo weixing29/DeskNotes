@@ -48,6 +48,8 @@ namespace DeskNotes
             ToolStripMenuItem settingsItem = new ToolStripMenuItem("设置…", null, delegate { ShowSettings(); });
             ToolStripMenuItem exitItem = new ToolStripMenuItem("退出", null, delegate { ExitApplication(); });
 
+            trayMenu.Items.Add(new ToolStripMenuItem("当前版本 v"+UpdateService.CurrentVersion.ToString(3)+" / 设备信息", null, delegate { ShowDeviceInfo(); }));
+            trayMenu.Items.Add(new ToolStripSeparator());
             trayMenu.Items.Add(newItem);
             trayMenu.Items.Add(showAllItem);
             trayMenu.Items.Add(new ToolStripMenuItem("隐藏全部便笺", null, delegate { HideAllNotes(); }));
@@ -70,7 +72,7 @@ namespace DeskNotes
             notifyIcon = new NotifyIcon
             {
                 Icon = LoadTrayIcon(),
-                Text = "DeskNotes 便笺",
+                Text = "DeskNotes v"+UpdateService.CurrentVersion.ToString(3),
                 Visible = true,
                 ContextMenuStrip = trayMenu
             };

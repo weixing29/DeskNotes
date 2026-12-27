@@ -52,7 +52,7 @@ namespace DeskNotes
             footerPanel = new Panel { Dock = DockStyle.Bottom, Height = 28 };
             titleLabel = new Label
             {
-                Text = "便笺",
+                Text = "便笺 v"+UpdateService.CurrentVersion.ToString(3),
                 AutoSize = false,
                 Width = 120,
                 Height = 24,

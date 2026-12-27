@@ -26,7 +26,7 @@ namespace DeskNotes
             accountItem.Text = cloudSync.IsLoggedIn ? "账户：" + cloudSync.Username : "登录 / 注册…";
             syncNowItem.Enabled = cloudSync.IsLoggedIn;
             logoutItem.Visible = cloudSync.IsLoggedIn;
-            string caption = "DeskNotes · " + status; notifyIcon.Text = caption.Length>63?caption.Substring(0,63):caption;
+            string caption = "DeskNotes v"+UpdateService.CurrentVersion.ToString(3)+" · " + status; notifyIcon.Text = caption.Length>63?caption.Substring(0,63):caption;
         }
 
         private void cloudSync_NotesPulled(List<NoteData> remoteNotes)
@@ -102,6 +102,7 @@ namespace DeskNotes
                         cloudSync.Login(dialog.Username, dialog.Password);
                     System.IO.File.WriteAllText(bound, dialog.Username.Trim());
                     cloudSync.QueueNotes(libraryNotes.Values);
+                    CheckForUpdate(true);
                     UpdateMenuState();
                     ShowBalloon("DeskNotes", "登录成功，正在同步便笺。", ToolTipIcon.Info);
                 }

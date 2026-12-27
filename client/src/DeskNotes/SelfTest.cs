@@ -193,6 +193,10 @@ namespace DeskNotes
                     var field=typeof(TrayApplicationContext).GetField("noteWindows",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic);
                     var windows=(System.Collections.Generic.List<NoteWindow>)field.GetValue(context);
                     var window=windows[0];
+                    var versionLabel=(Label)typeof(NoteWindow).GetField("titleLabel",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic).GetValue(window);
+                    Assert(versionLabel.Text.Contains(UpdateService.CurrentVersion.ToString(3)),"Sticky note version not visible");
+                    var menu=(ContextMenuStrip)typeof(TrayApplicationContext).GetField("trayMenu",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic).GetValue(context);
+                    Assert(menu.Items[0].Text.Contains(UpdateService.CurrentVersion.ToString(3)),"Tray version not visible");
                     var button=(Button)typeof(NoteWindow).GetField("deleteButton",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic).GetValue(window);
                     button.PerformClick();
                     Assert(!window.Visible && !window.IsDisposed && !window.Data.Deleted,"X did not hide safely");
@@ -202,6 +206,14 @@ namespace DeskNotes
                     Assert(testData.Notes.Exists(n=>n.Id==window.Data.Id && !n.Deleted),"Hidden note not safely persisted");
                     window.ForceClose();
                 }
+                string idPath=Path.Combine(isolated,"device-id.txt");
+                string firstId=File.ReadAllText(idPath);
+                Guid parsedId;Assert(Guid.TryParse(firstId,out parsedId),"Device ID invalid");
+                using(var context2=new TrayApplicationContext(true)){}
+                Assert(File.ReadAllText(idPath)==firstId,"Device ID changed on restart");
+                File.WriteAllText(Path.Combine(isolated,"device-owner.txt"),"qa-other-computer");
+                using(var context3=new TrayApplicationContext(true)){}
+                Assert(File.ReadAllText(idPath)!=firstId,"Copied device data did not generate a distinct ID");
             } finally { Environment.SetEnvironmentVariable("DESKNOTES_DATA_DIR",oldRoot); }
 
         }
